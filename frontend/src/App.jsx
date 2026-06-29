@@ -26,24 +26,21 @@ function App() {
   
   function handleDragEnd(event) {
     const { active, over } = event;
-    // console.log(active)
-    // console.log(over)
-    console.log(active.id, over.id)
-    console.log(data.find(item => item.cards.find(card => card.id == active.id)))
-    if (over && over.id != data.find(item => item.cards.find(card => card.id == active.id).id)) {
-    
-      const updatedItems = data;
+    if (over && over.id != data.find(item => item.cards.find(card => card.id == active.id))) {    
+      let updatedItems = data;
+      const oldListIndex = updatedItems.findIndex(item => item.cards.find(card => card.id === active.id))
+      const oldCardIndex = updatedItems[oldListIndex].cards.findIndex(card => card.id === active.id)
+      const movedItem = updatedItems[oldListIndex].cards[oldCardIndex];
+      updatedItems[oldListIndex].cards.splice(oldCardIndex, 1)
+      updatedItems.find(item => item.id == over.id).cards.splice(0, 0, movedItem);
       console.log(updatedItems)
-      // console.log(data)
-      // console.log(updatedItems.find(item => item.cards.find(card => card.id = active.id)).cards)
-      const [movedItem] = updatedItems.find(item => item.cards.find(card => card.id = active.id)).cards.splice(active.id, 1);
-      updatedItems.find(item => item.id == over.id).cards.splice(over.id, 0, movedItem);
-      setList(updatedItems);
+      
+      setList(prev => ([...updatedItems]));
     }
   }
 
   return (
-    <DndContext onDragEnd={handleDragEnd}>  
+    <DndContext onDragEnd={handleDragEnd}>
       <div className="p-10 flex flex-col h-screen">
         <h1 className="font-semibold text-3xl py-2">Trello-Style Drag & Drop</h1>
         <p>Let's drag some cards around!</p>
