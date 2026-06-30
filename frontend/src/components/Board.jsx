@@ -5,6 +5,8 @@ import { DndContext } from "@dnd-kit/core";
 import Card from './Card';
 import List from './List';
 
+const url = 'http://localhost:5000'
+
 const dummyData = [
   { id: 'L1', title: "List 1", cards: [ 
     { id: 'C1', title: "Card 1" },
@@ -24,9 +26,12 @@ function Board(){
     const [data, setList] = React.useState(dummyData);
     
     React.useEffect(() => {
-        fetch("http://localhost:5000/list")
+        fetch(`${url}/list`)
             .then(res => res.json())
-            .then(data => setList(data))
+            .then(data => {
+                setList(data)
+                console.log(data)
+            })
     }, []);
 
     function handleDragEnd(event) {
@@ -39,6 +44,20 @@ function Board(){
             updatedItems[oldListIndex].cards.splice(oldCardIndex, 1)
             updatedItems.find(item => item.id == over.id).cards.splice(0, 0, movedItem);
             console.log(updatedItems)
+            fetch(`${url}/changeList`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json', 
+                    'Accept': 'application/json'        
+                },
+                body: JSON.stringify(
+                    {
+                        cardID: active.id,
+                        newList: over.id,
+                        oldList: updatedItems.find(item => item.cards.find(card => card.id === active.id)).id
+                    }
+                )
+            })
 
             // On move must update list, update card
             // Front end already handles the  logic of the list, just need to update the backend with the cards and such
@@ -52,10 +71,10 @@ function Board(){
         <div className="flex items-start -mx-2 overflow-x-scroll h-full">
             {data.map((list, listPosition) => {
             return (
-                <List id={list.id} key={list.id} name={list.title}>
+                <List id={list.id} key={list.id} name={list.title} setBoard={setList}>
                 {data[listPosition].cards.map((card) => {
                     return (
-                    <Card id={card.id} key={card.id} title={card.title} />
+                    <Card id={card.id} key={card.id} title={card.title} description={card.description} />
                     );
                 })}
                 </List>

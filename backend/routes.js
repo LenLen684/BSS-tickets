@@ -19,5 +19,6 @@ router.patch('/card/:id', dbController.updateCard);
 router.delete('/card/:id', dbController.deleteCard);
 
 router.patch('/changeList', dbController.moveCard)
+router.get('/lastCardID', dbController.getLastCardID)
 
 module.exports = router;

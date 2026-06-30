@@ -25,7 +25,7 @@ exports.createCard = async (req, res) => {
 
 exports.getAllLists = async (req, res) => {
     try {
-        const items = await List.find().sort({id: 1});
+        const items = await List.find().sort({id: 1}).populate('cards');
         let results = []
         // items.forEach(element => {
         //   console.log(element)
@@ -37,12 +37,9 @@ exports.getAllLists = async (req, res) => {
 };
 exports.getListByID = async (req, res) => {
     try {
-        const items = await List.find({id: req.params.id});
-        let results = []
-        // items.forEach(element => {
-        //   const cards = 
-        //   console.log(element)
-        // });
+        const items = await List.find({id: req.params.id}).populate('cards');
+        // let results = []
+        // (Card.findById({_id: }))
         res.status(200).json(items);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -125,4 +122,13 @@ exports.moveCard = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: error.message});
   }
+}
+
+exports.getLastCardID = async (req, res) => {
+  try {
+    const card = await Card.find().sort({ id: -1 }).limit(1)
+    res.status(200).json({id: card[0].id});
+  } catch (error) {
+    res.status(500).json({ message: error.message});
+  }  
 }
