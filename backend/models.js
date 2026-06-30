@@ -1,30 +1,40 @@
 const mongoose = require('mongoose');
 
+const pictureSchema = new mongoose.Schema({
+  URI: String,
+})
+
 const cardSchema = new mongoose.Schema({
-  id: String,
+  id: {type: String, required: true, unique: true},
   title: String,
-  numbers: [String],
   orderType: {
     type: String,
-    enum: ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments'],
-    detault: 'Allotments'
+    enum: ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Other'],
+    detault: 'Allotments',
+    required: true
   },
   description: String,
-  images: [String],
-  order: Number
+  images: {type: [mongoose.Schema.Types.ObjectId], ref: 'Picture'}
 });
 
 const listSchema = new mongoose.Schema({
-  id: String,
+  id: {type: String, required: true, unique: true},
   title: String,
-  cards: [cardSchema],
-  order: Number
+  cards: {type: [mongoose.Schema.Types.ObjectId], ref: 'Card'}
 });
 
 const boardSchema = new mongoose.Schema({
-  id: String,
+  id: {type: String, required: true, unique: true},
   title: String,
-  lists: [listSchema]
+  lists: {type: [mongoose.Schema.Types.ObjectId], ref: 'List'}
 });
 
-module.exports = mongoose.model('Board', boardSchema);
+const Picture = mongoose.model('Picture', pictureSchema);
+const Card = mongoose.model('Card', cardSchema);
+const List = mongoose.model('List', listSchema);
+
+module.exports = {
+  Picture,
+  Card,
+  List
+}

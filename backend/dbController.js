@@ -1,0 +1,128 @@
+
+
+// Model imports
+const {Picture, Card, List} = require("./models")
+
+
+exports.createList = async (req, res) => {
+  try {
+    const newList = new List(req.body);
+    await newList.save();
+    res.status(201).json(newList);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+exports.createCard = async (req, res) => {
+  try {
+    const newCard = new Card(req.body);
+    await newCard.save();
+    res.status(201).json(newCard);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+exports.getAllLists = async (req, res) => {
+    try {
+        const items = await List.find().sort({id: 1});
+        let results = []
+        // items.forEach(element => {
+        //   console.log(element)
+        // });
+        res.status(200).json(items);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+  }
+};
+exports.getListByID = async (req, res) => {
+    try {
+        const items = await List.find({id: req.params.id});
+        let results = []
+        // items.forEach(element => {
+        //   const cards = 
+        //   console.log(element)
+        // });
+        res.status(200).json(items);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+  }
+};
+exports.getAllCards = async (req, res) => {
+    try {
+        const items = await Card.find();
+        res.status(200).json(items);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+  }
+};
+
+exports.updateList = async (req, res) => {
+    try {
+        const updatedList = await List.findOneAndUpdate(
+        req.params.id, 
+        req.body, 
+        { new: true, runValidators: true } // Returns new doc & applies schema validation
+        );
+        if (!updatedList) return res.status(404).json({ message: 'Item not found' });
+        res.status(200).json(updatedList);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+}
+
+exports.updateCard = async (req, res) => {
+    try {
+        const updatedCard = await Card.findByIdAndUpdate(
+        req.params.id, 
+        req.body, 
+        { new: true, runValidators: true } // Returns new doc & applies schema validation
+        );
+        if (!updatedCard) return res.status(404).json({ message: 'Item not found' });
+        res.status(200).json(updatedCard);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+exports.deleteList = async (req, res) => {
+  try {
+    const deletedList = await List.findByIdAndDelete(req.params.id);
+    if (!deletedList) return res.status(404).json({ message: 'Item not found' });
+    res.status(200).json({ message: 'Item deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+exports.deleteCard = async (req, res) => {
+  try {
+    const deletedCard = await Card.findByIdAndDelete(req.params.id);
+    if (!deletedCard) return res.status(404).json({ message: 'Item not found' });
+    res.status(200).json({ message: 'Item deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.moveCard = async (req, res) => {
+  try {
+    console.log(req.body)
+    const params = req.body
+    const card = await Card.findOne({id: params.cardID});
+    if (!card) return res.status(404).json({ message: 'Card not found' });
+    const oldList = await List.findOneAndUpdate({cards: card._id})
+    if(oldList) {
+      oldList.cards.pull(card._id)
+      oldList.save()
+    }
+    if (params.newList){
+      const newList = await List.findOne({id: params.newList})
+      newList.cards.push(card._id)
+      if (!newList) return res.status(404).json({ message: 'New List not found' });
+      newList.save()
+    }
+    res.status(204).json({ message: 'Card moved successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message});
+  }
+}
