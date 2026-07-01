@@ -5,7 +5,7 @@ import { DndContext } from "@dnd-kit/core";
 import Card from './Card';
 import List from './List';
 
-const url = 'http://localhost:5000'
+const url = 'http://10.230.15.30/ticketapi'
 
 const dummyData = [
   { id: 'L1', title: "List 1", cards: [ 
@@ -23,16 +23,37 @@ const dummyData = [
 ];
 
 function Board(){
+    const socket = new WebSocket('ws://10.230.15.30/ticketapi/');
     const [data, setList] = React.useState(dummyData);
+    const [key, setKey] = React.useState('')
     
     React.useEffect(() => {
+        console.log('Initializing')
+        console.log(url)
         fetch(`${url}/list`)
-            .then(res => res.json())
+        .then(res => res.json())
             .then(data => {
                 setList(data)
                 console.log(data)
             })
     }, []);
+    
+    socket.onopen = () => console.log('Connected to server');
+    React.useEffect(() => {
+        // Check websocket if key is the same
+        socket.send(key)
+    }, [key])
+    socket.onmessage = (event) => {
+        if(event.data != 'true'){
+            setKey(event.data);
+            fetch(`${url}/list`)
+            .then(res => res.json())
+            .then(data => {
+                setList(data)
+                console.log(data)
+            })
+        }
+    };
 
     function handleDragEnd(event) {
         const { active, over } = event;
@@ -61,8 +82,8 @@ function Board(){
 
             // On move must update list, update card
             // Front end already handles the  logic of the list, just need to update the backend with the cards and such
-        
-            setList(prev => ([...updatedItems]));       
+            const quickKey = Math.random().toString(36).substring(2, 11);
+            setKey(quickKey)
         }
     }
 
@@ -71,10 +92,10 @@ function Board(){
         <div className="flex items-start -mx-2 overflow-x-scroll h-full">
             {data.map((list, listPosition) => {
             return (
-                <List id={list.id} key={list.id} name={list.title} setBoard={setList}>
+                <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
                 {data[listPosition].cards.map((card) => {
                     return (
-                    <Card id={card.id} key={card.id} title={card.title} description={card.description} />
+                    <Card id={card.id} key={card.id} data={card} />
                     );
                 })}
                 </List>

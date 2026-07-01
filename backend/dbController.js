@@ -129,6 +129,6 @@ exports.getLastCardID = async (req, res) => {
     const card = await Card.find().sort({ id: -1 }).limit(1)
     res.status(200).json({id: card[0].id});
   } catch (error) {
-    res.status(500).json({ message: error.message});
+    res.status(200).json({id: 'C0'});
   }  
 }

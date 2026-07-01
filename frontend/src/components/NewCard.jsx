@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import { useDraggable } from '@dnd-kit/core';
 
-const url = 'http://localhost:5000'
+const url = 'http://10.230.15.30/ticketapi'
 
 function NewCard({targetListId, setBoard}) {
     const [showElement, setShow] = useState(false)
@@ -82,11 +82,8 @@ function CardForm({setShow, targetListId, setBoard}){
                     }
                 )
             })
-            await fetch("http://localhost:5000/list")
-            .then(res => res.json())
-            .then(data => {
-                setBoard(data)
-            })
+            const quickKey = Math.random().toString(36).substring(2, 11);
+            setBoard(quickKey)
         } else {
             setShowError(true)
         }

@@ -1,0 +1,72 @@
+[{
+  "_id": {
+    "$oid": "6a43269d5e4a13c4162773c2"
+  },
+  "id": "L2",
+  "title": "Recieved",
+  "cards": [],
+  "__v": 11
+},
+{
+  "_id": {
+    "$oid": "6a4326a75e4a13c4162773c3"
+  },
+  "id": "L3",
+  "title": "In Progress",
+  "cards": [],
+  "__v": 3
+},
+{
+  "_id": {
+    "$oid": "6a4326f15e4a13c4162773c4"
+  },
+  "id": "L4",
+  "title": "Feedback From Frontline",
+  "cards": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6a4327125e4a13c4162773c5"
+  },
+  "id": "L5",
+  "title": "Waiting on 6D",
+  "cards": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6a43271f5e4a13c4162773c6"
+  },
+  "id": "L6",
+  "title": "Resolved",
+  "cards": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6a43273f5e4a13c4162773c7"
+  },
+  "id": "L7",
+  "title": "Closed",
+  "cards": [],
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6a4327675e4a13c4162773c8"
+  },
+  "id": "L8",
+  "title": "Blocked",
+  "cards": [],
+  "__v": 2
+},
+{
+  "_id": {
+    "$oid": "6a4345da08e95abc6a4ffd49"
+  },
+  "id": "L1",
+  "title": "New Tickets",
+  "cards": [],
+  "__v": 20
+}]
