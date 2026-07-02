@@ -69,17 +69,19 @@ exports.updateList = async (req, res) => {
 }
 
 exports.updateCard = async (req, res) => {
-    try {
-        const updatedCard = await Card.findByIdAndUpdate(
-        req.params.id, 
-        req.body, 
-        { new: true, runValidators: true } // Returns new doc & applies schema validation
-        );
-        if (!updatedCard) return res.status(404).json({ message: 'Item not found' });
-        res.status(200).json(updatedCard);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
+  try {
+    console.log(req.body)
+    const params = req.body
+    const card = await Card.findOne({id: params.id});
+    if (!card) return res.status(404).json({ message: 'Card not found' });
+    card.title = req.body.title
+    card.orderType = req.body.orderType
+    card.description = req.body.description
+    card.save()
+    res.status(204).json({ message: 'Card moved successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message});
+  }
 };
 
 exports.deleteList = async (req, res) => {

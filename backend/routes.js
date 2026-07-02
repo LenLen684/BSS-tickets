@@ -15,7 +15,7 @@ router.delete('/list/:id', dbController.deleteList);
 
 router.get('/card', dbController.getAllCards);
 router.post('/card', dbController.createCard);
-router.patch('/card/:id', dbController.updateCard);
+router.patch('/card', dbController.updateCard);
 router.delete('/card/:id', dbController.deleteCard);
 
 router.patch('/changeList', dbController.moveCard)
