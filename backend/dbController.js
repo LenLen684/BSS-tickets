@@ -1,7 +1,7 @@
 
 
 // Model imports
-const {Picture, Card, List} = require("./models")
+const { Picture, Card, List } = require("./models")
 
 
 exports.createList = async (req, res) => {
@@ -24,55 +24,67 @@ exports.createCard = async (req, res) => {
 };
 
 exports.getAllLists = async (req, res) => {
-    try {
-        const items = await List.find().sort({id: 1}).populate('cards');
-        let results = []
-        // items.forEach(element => {
-        //   console.log(element)
-        // });
-        res.status(200).json(items);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+  try {
+    const items = await List.find().sort({ id: 1 }).populate('cards');
+    let results = []
+    // items.forEach(element => {
+    //   console.log(element)
+    // });
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+exports.getJustLists = async (req, res) => {
+  try {
+    const items = await List.find({}, { id: 1, title: 1 }).sort({ id: 1 });
+    let results = []
+    // items.forEach(element => {
+    //   console.log(element)
+    // });
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 exports.getListByID = async (req, res) => {
-    try {
-        const items = await List.find({id: req.params.id}).populate('cards');
-        // let results = []
-        // (Card.findById({_id: }))
-        res.status(200).json(items);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+  try {
+    const items = await List.find({ id: req.params.id }).populate('cards');
+    // let results = []
+    // (Card.findById({_id: }))
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 exports.getAllCards = async (req, res) => {
-    try {
-        const items = await Card.find();
-        res.status(200).json(items);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+  try {
+    const items = await Card.find();
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
 exports.updateList = async (req, res) => {
-    try {
-        const updatedList = await List.findOneAndUpdate(
-        req.params.id, 
-        req.body, 
-        { new: true, runValidators: true } // Returns new doc & applies schema validation
-        );
-        if (!updatedList) return res.status(404).json({ message: 'Item not found' });
-        res.status(200).json(updatedList);
-    } catch (error) {
-        res.status(400).json({ message: error.message });
-    }
+  try {
+    const updatedList = await List.findOneAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true } // Returns new doc & applies schema validation
+    );
+    if (!updatedList) return res.status(404).json({ message: 'Item not found' });
+    res.status(200).json(updatedList);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
 }
 
 exports.updateCard = async (req, res) => {
   try {
     console.log(req.body)
     const params = req.body
-    const card = await Card.findOne({id: params.id});
+    const card = await Card.findOne({ id: params.id });
     if (!card) return res.status(404).json({ message: 'Card not found' });
     card.title = req.body.title
     card.orderType = req.body.orderType
@@ -80,7 +92,7 @@ exports.updateCard = async (req, res) => {
     card.save()
     res.status(204).json({ message: 'Card moved successfully' });
   } catch (error) {
-    res.status(500).json({ message: error.message});
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -107,30 +119,62 @@ exports.moveCard = async (req, res) => {
   try {
     console.log(req.body)
     const params = req.body
-    const card = await Card.findOne({id: params.cardID});
+    const card = await Card.findOne({ id: params.cardID });
     if (!card) return res.status(404).json({ message: 'Card not found' });
-    const oldList = await List.findOneAndUpdate({cards: card._id})
-    if(oldList) {
+    const oldList = await List.findOneAndUpdate({ cards: card._id })
+    if (oldList) {
       oldList.cards.pull(card._id)
       oldList.save()
     }
-    if (params.newList){
-      const newList = await List.findOne({id: params.newList})
+    if (params.newList) {
+      const newList = await List.findOne({ id: params.newList })
       newList.cards.push(card._id)
       if (!newList) return res.status(404).json({ message: 'New List not found' });
       newList.save()
     }
     res.status(204).json({ message: 'Card moved successfully' });
   } catch (error) {
-    res.status(500).json({ message: error.message});
+    res.status(500).json({ message: error.message });
   }
 }
 
 exports.getLastCardID = async (req, res) => {
   try {
-    const card = await Card.find().sort({ id: -1 }).limit(1)
-    res.status(200).json({id: card[0].id});
+    const card = await Card.aggregate([
+      {
+        $addFields: {
+          numericPart: {
+            $toInt: {
+              $arrayElemAt: [{ $split: ["$id", "C"] }, 1]
+            }
+          }
+        }
+      },
+      {
+        $sort: { numericPart: -1 } // 1 for ascending, -1 for descending
+      }
+    ]).limit(1)
+    console.log(card)
+
+    res.status(200).json({ id: card[0].id });
   } catch (error) {
-    res.status(200).json({id: 'C0'});
-  }  
+    res.status(200).json({ id: 'C0' });
+  }
+}
+
+exports.removeCardFromList = async (req, res) => {
+  try {
+    console.log(req.body)
+    const params = req.body
+    const card = await Card.findOne({ id: params.cardID });
+    if (!card) return res.status(404).json({ message: 'Card not found' });
+    const oldList = await List.findOneAndUpdate({ cards: card._id })
+    if (oldList) {
+      oldList.cards.pull(card._id)
+      oldList.save()
+    }
+    res.status(204).json({ message: 'Card removed successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 }

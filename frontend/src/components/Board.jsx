@@ -26,15 +26,20 @@ const dummyData = [
 function Board(){
     const [data, setList] = React.useState(dummyData);
     const [key, setKey] = React.useState('')
-    
+    const [justLists, setAllLists] = React.useState(dummyData)
+
     React.useEffect(() => {
         console.log('Initializing')
-        console.log(url)
         fetch(`${url}/list`)
         .then(res => res.json())
             .then(data => {
                 setList(data)
                 console.log(data)
+                let temp = []
+                data.forEach(element => {
+                    temp.push({id: element.id, name:element.title})
+                });
+                setAllLists(temp)
             })
     }, []);
     
@@ -53,7 +58,6 @@ function Board(){
             .then(res => res.json())
             .then(data => {
                 setList(data)
-                console.log(data)
             })
         }
     };
@@ -70,7 +74,7 @@ function Board(){
 
     function handleDragEnd(event) {
         const { active, over } = event;
-        if (over && over.id != data.find(item => item.cards.find(card => card.id == active.id))) {    
+        if (over && over.id != data.find(item => item.cards.find(card => card.id == active.id)).id) {    
             let updatedItems = data;
             const oldListIndex = updatedItems.findIndex(item => item.cards.find(card => card.id === active.id))
             const oldCardIndex = updatedItems[oldListIndex].cards.findIndex(card => card.id === active.id)
@@ -105,10 +109,10 @@ function Board(){
         <div className="flex items-start -mx-2 overflow-x-scroll h-full">
             {data.map((list, listPosition) => {
             return (
-                <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
+                <List className='flex items-start -mx-2 overflow-x-scroll h-full' id={list.id} key={list.id} name={list.title} setBoard={setKey}>
                 {data[listPosition].cards.map((card) => {
                     return (
-                    <Card id={card.id} key={card.id} data={card} />
+                    <Card id={card.id} key={card.id} data={card} setKey={setKey} listID={list.id} listName={list.title} justLists={justLists}/>
                     );
                 })}
                 </List>

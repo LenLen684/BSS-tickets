@@ -57,6 +57,8 @@ function CardForm({setShow, targetListId, setBoard}){
             await fetch(`${url}/lastCardID`)
                 .then(res => res.json())
                 .then(data => {
+                    console.log(data)
+                    console.log(data.id.split("C"))
                     const id = Number(data.id.split("C")[1]) + 1
                     payload.id = `C${id}`
                 })
