@@ -6,6 +6,7 @@ import Card from './Card';
 import List from './List';
 
 const url = 'http://10.230.15.30/ticketapi'
+let socket = new WebSocket('ws://10.230.15.30:5001');
 
 const dummyData = [
   { id: 'L1', title: "List 1", cards: [ 
@@ -23,7 +24,6 @@ const dummyData = [
 ];
 
 function Board(){
-    const socket = new WebSocket('ws://10.230.15.30/ticketapi/');
     const [data, setList] = React.useState(dummyData);
     const [key, setKey] = React.useState('')
     
@@ -41,9 +41,12 @@ function Board(){
     socket.onopen = () => console.log('Connected to server');
     React.useEffect(() => {
         // Check websocket if key is the same
-        socket.send(key)
+        if (socket.readyState === socket.OPEN){
+            socket.send(key)
+        }
     }, [key])
     socket.onmessage = (event) => {
+        console.log(event.data)
         if(event.data != 'true'){
             setKey(event.data);
             fetch(`${url}/list`)
@@ -54,6 +57,16 @@ function Board(){
             })
         }
     };
+    socket.onclose = () => {
+        console.log('Socket closed. Reconnecting in 3 seconds...');
+        setTimeout(() => {
+        socket = new WebSocket('ws://10.230.15.30:5001'); // Try reconnecting
+        }, 3000);
+    };
+    socket.onerror = (msg) => {
+        console.log(msg)
+        socket.close()
+    }
 
     function handleDragEnd(event) {
         const { active, over } = event;

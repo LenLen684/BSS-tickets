@@ -3,7 +3,6 @@ const cors = require('cors');
 const express = require('express');
 const routes = require('./routes')
 
-const http = require('http');
 const { WebSocketServer } = require('ws');
 
 require('dotenv').config();
@@ -18,17 +17,24 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error(err));
 
+const server = app.listen(5000, '127.0.0.1', () => console.log('Server running on port 5000'));
 
-const server = http.createServer(app);
+const wss = new WebSocketServer({ host: '0.0.0.0', port: 5001 });
+wss.on('connection', (ws) => {
+  console.log('Connected')
 
-const wss = new WebSocketServer({ server });
-wss.on('connection', (ws, req) => {
   ws.on('message', (message) => {
     console.log(`Received message: ${message}`);
     if (message == key){
       ws.send('true')
     } else {
-      ws.send(`${key}`);
+      key = message
+      wss.clients.forEach((client) => {
+        // if (client !== ws && client.readystate === WebSocket.OPEN){
+          client.send(`${key}`)
+        // }
+      })
+      // ws.send('true');
     }
   });
 
@@ -36,6 +42,7 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     console.log('Client has disconnected');
   });
+  ws.on('error', (err) => console.error('Socket error:', err));
+
 });
 
-server.listen(5000, () => console.log('Server running on port 5000'));

@@ -10,7 +10,7 @@ function App() {
     <div>
       <div className="p-10 flex flex-col h-screen">
         <h1 className="font-semibold text-3xl py-2">BSS Tickets</h1>
-        <p>Add to new tickets, double click for details</p>
+        <p>Add to new tickets</p>
       <Board>
       </Board>
       </div>
