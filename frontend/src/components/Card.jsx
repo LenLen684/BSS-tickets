@@ -5,11 +5,14 @@ const url = 'http://10.230.15.30/ticketapi'
 
 function Card({ id, data, setKey, listName, listID, justLists }) {
     const [showDetails, setShowDetails] = useState(false)
-    const { attributes, listeners, setNodeRef, transform } = useDraggable({
+    const { attributes, listeners, setNodeRef, transform, isDragging} = useDraggable({
         id,
     });
     const style = {
         transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined,
+         zIndex: isDragging ? 9999 : undefined,
+        position: isDragging ? 'absolute' : undefined,
+        boxShadow: isDragging ? '0 10px 20px rgba(0,0,0,0.1)' : undefined,
     };
     let colorStyle = ""
     switch (data.orderType) {
@@ -37,7 +40,7 @@ function Card({ id, data, setKey, listName, listID, justLists }) {
                 id={id}
                 ref={setNodeRef} {...listeners} {...attributes} style={style}
                 onDoubleClick={() => { setShowDetails(!showDetails) }}
-                className={`rounded-lg border border-gray-300 shadow-sm p-5 m-2 ${colorStyle}`}>
+                className={`rounded-lg border border-gray-300 shadow-sm p-3 m-2 z-10 w-[232px] ${colorStyle}`}>
                 <h3 className="font-bold text-md my-1">{data.title}</h3>
                 <p className='text-sm my-1'>{data.orderType}</p>
             </div>

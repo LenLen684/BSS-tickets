@@ -1,5 +1,4 @@
 
-
 // Model imports
 const { Picture, Card, List } = require("./models")
 
@@ -178,3 +177,30 @@ exports.removeCardFromList = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 }
+
+
+exports.bulkCreatePictures = async (req, res) => {
+  try {
+    console.log(req)
+    console.log(Date.now() + '-' + Math.round(Math.random() * 1E9))
+    if (!req.files || req.files.length === 0) {
+            return res.status(400).json({ error: 'No files were selected for upload.' });
+        }
+
+        // Map through files to send metadata details back
+        const fileDetails = req.files.map(file => ({
+            originalName: file.originalname,
+            savedName: file.filename,
+            size: file.size,
+            path: file.path
+        }));
+
+        res.status(200).json({
+            message: 'All files uploaded successfully!',
+            filesCount: req.files.length,
+            data: fileDetails
+        });
+  } catch (error) {
+    res.status(500).json({ error: 'Internal server error during upload.' });
+  }
+};

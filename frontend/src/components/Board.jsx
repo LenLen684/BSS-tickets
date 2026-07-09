@@ -106,10 +106,10 @@ function Board(){
 
     return (
     <DndContext onDragEnd={handleDragEnd}>
-        <div className="flex items-start -mx-2 overflow-x-scroll h-full">
+        <div className="flex items-start overflow-x-scroll h-screen p-10 overflow-y-hidden">
             {data.map((list, listPosition) => {
             return (
-                <List className='flex items-start -mx-2 overflow-x-scroll h-full' id={list.id} key={list.id} name={list.title} setBoard={setKey}>
+                <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
                 {data[listPosition].cards.map((card) => {
                     return (
                     <Card id={card.id} key={card.id} data={card} setKey={setKey} listID={list.id} listName={list.title} justLists={justLists}/>

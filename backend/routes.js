@@ -1,3 +1,4 @@
+const {upload} = require("./img_processor")
 const express = require("express");
 // import { db } from "./db.js";
 
@@ -22,5 +23,7 @@ router.delete('/card/:id', dbController.deleteCard);
 router.post('/removeCard', dbController.removeCardFromList);
 router.patch('/changeList', dbController.moveCard)
 router.get('/lastCardID', dbController.getLastCardID)
+
+router.post('/pictures', upload.array('gallery'), dbController.bulkCreatePictures)
 
 module.exports = router;
