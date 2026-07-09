@@ -182,7 +182,6 @@ exports.removeCardFromList = async (req, res) => {
 exports.bulkCreatePictures = async (req, res) => {
   try {
     console.log(req)
-    console.log(Date.now() + '-' + Math.round(Math.random() * 1E9))
     if (!req.files || req.files.length === 0) {
             return res.status(400).json({ error: 'No files were selected for upload.' });
         }
