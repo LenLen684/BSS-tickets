@@ -24,6 +24,8 @@ router.post('/removeCard', dbController.removeCardFromList);
 router.patch('/changeList', dbController.moveCard)
 router.get('/lastCardID', dbController.getLastCardID)
 
-router.post('/pictures', upload.array('gallery'), dbController.bulkCreatePictures)
+router.post('/pictures', upload.array('gallery', 10), dbController.bulkCreatePictures)
+router.get('/pictures', dbController.getPictures)
+// router.get('/picture/:id', dbController.getPicture)
 
 module.exports = router;

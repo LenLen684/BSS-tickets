@@ -1,35 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 
 const url = 'http://10.230.15.30/ticketapi'
 
 function Card({ id, data, setKey, listName, listID, justLists }) {
     const [showDetails, setShowDetails] = useState(false)
-    const { attributes, listeners, setNodeRef, transform, isDragging} = useDraggable({
+    const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id,
     });
-    const style = {
-        transform: transform ? `translate(${transform.x}px, ${transform.y}px)` : undefined,
-         zIndex: isDragging ? 9999 : undefined,
-        position: isDragging ? 'absolute' : undefined,
-        boxShadow: isDragging ? '0 10px 20px rgba(0,0,0,0.1)' : undefined,
-    };
+
     let colorStyle = ""
     switch (data.orderType) {
         case 'Pending Order':
-            colorStyle = "bg-rose-100"
+            colorStyle = "bg-red-300"
             break;
         case 'TOS Credit':
-            colorStyle = "bg-orange-100"
+            colorStyle = "bg-orange-200"
             break;
         case 'Allotments':
             colorStyle = "bg-yellow-100"
             break;
         case 'Price Change':
-            colorStyle = "bg-sky-100"
+            colorStyle = "bg-sky-200"
+            break;
+        case 'Number Release':
+            colorStyle = "bg-pink-200"
             break;
         case 'Other':
-            colorStyle = "bg-teal-100"
+            colorStyle = "bg-stone-300"
             break;
     }
 
@@ -38,30 +36,77 @@ function Card({ id, data, setKey, listName, listID, justLists }) {
         <div>
             <div
                 id={id}
-                ref={setNodeRef} {...listeners} {...attributes} style={style}
-                onDoubleClick={() => { setShowDetails(!showDetails) }}
-                className={`rounded-lg border border-gray-300 shadow-sm p-3 m-2 z-10 w-[232px] ${colorStyle}`}>
-                <h3 className="font-bold text-md my-1">{data.title}</h3>
-                <p className='text-sm my-1'>{data.orderType}</p>
+                ref={setNodeRef} {...listeners} {...attributes}
+                onDoubleClick={() => { setShowDetails(!showDetails) }}>
+                <BaseCard data={data} id={id} />
             </div>
             {showDetails && <CardDetails card={data} setShow={setShowDetails} setKey={setKey} listName={listName} listID={listID} justLists={justLists} />}
         </div>
     );
-};
+}; ``
+
+function BaseCard({ data, isOverlay }) {
+    let colorStyle = ""
+    switch (data.orderType) {
+        case 'Pending Order':
+            colorStyle = "bg-red-300"
+            break;
+        case 'TOS Credit':
+            colorStyle = "bg-orange-200"
+            break;
+        case 'Allotments':
+            colorStyle = "bg-yellow-100"
+            break;
+        case 'Price Change':
+            colorStyle = "bg-sky-200"
+            break;
+        case 'Number Release':
+            colorStyle = "bg-pink-200"
+            break;
+        case 'Other':
+            colorStyle = "bg-stone-300"
+            break;
+    }
+
+
+    return (
+        <div className={`rounded-lg border border-gray-300 shadow-sm p-3 m-2 z-10 w-[232px] ${colorStyle}`}
+            style={{
+                opacity: isOverlay ? 0.9 : 1,
+                cursor: 'grab'
+            }}>
+            <h3 className="font-bold text-md my-1">{data.title}</h3>
+            <p className='text-sm my-1'>{data.orderType}</p>
+        </div>
+    )
+}
 
 function CardDetails({ card, setShow, setKey, listName, listID, justLists }) {
     const [edit, setEdit] = useState(false)
+    const [imageData, setImageData] = useState([])
+
+    useEffect(() => {
+        let temparr = []
+        card.images.forEach(img => {
+            const tempurl = url + '/getPicture/' + img.fileName
+            temparr.push(tempurl)
+        });
+        setImageData(temparr)
+    }, [])
+
+
+
     return (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/30 p-4 backdrop-blur-sm ">
             <div className='relative w-full flex flex-col min-w-md max-w-4xl min-h-9/10 rounded-2xl bg-white p-6 shadow-2xl'>
-                {!edit && <CardView card={card} setShow={setShow} setEdit={setEdit} />}
-                {edit && <CardEditForm card={card} setShow={setEdit} setKey={setKey} showDetails={setShow} listName={listName} listID={listID} justLists={justLists} />}
+                {!edit && <CardView card={card} setShow={setShow} setEdit={setEdit} imageData={imageData} />}
+                {edit && <CardEditForm card={card} setShow={setEdit} setKey={setKey} showDetails={setShow} listName={listName} listID={listID} justLists={justLists} imageData={imageData} />}
             </div>
         </div>
     );
 }
 
-function CardView({ card, setShow, setEdit }) {
+function CardView({ card, setShow, setEdit, imageData }) {
     return (
         <div>
             <div className='w-full grid grid-flow-col'>
@@ -76,19 +121,40 @@ function CardView({ card, setShow, setEdit }) {
 
             </div>
             <h2 className="font-bold text-2xl my-1">{card.title}</h2>
-            <div className='px-4 grid grid-cols-2'>
+            <div className='px-4 grid grid-cols-2 '>
                 <p className='text-sm my-1'>{'ID: ' + card.id}</p>
                 <p className='text-sm my-1'>{'Card Type: ' + card.orderType}</p>
-                <div className='col-span-2'>
+                <div className='col-span-2 max-h-[30vh]'>
                     <p className='text-lg my-1'>{'Description'}</p>
-                    <p className='text-md my-1 col-span-2'>{card.description}</p>
+                    <p className='inline-block h-full text-sm my-1 col-span-2 overflow-y-auto'>{card.description}</p>
+                </div>
+                <div className='py-8 col-span-2'>
+                    <p className='text-lg my-1'>{'Images'}</p>
+                    <div
+                        style={{
+                            border: '2px dashed #ccc',
+                            textAlign: 'center'
+                        }}
+                        className='flex overflow-x-scroll w-full relative max-h-[40vh]'
+                    >
+                        {imageData.map((image, position) => {
+                            return (
+                                <img
+                                    src={image}
+                                    key={'img' + position}
+                                    className='w-full h-auto m-1 object-contain'
+                                ></img>
+                            );
+                        })}
+                    </div>
+
                 </div>
             </div>
         </div>
     )
 }
 
-function CardEditForm({ showDetails, setShow, card, setKey, listName, listID, justLists }) {
+function CardEditForm({ showDetails, setShow, card, setKey, listName, listID, justLists, imageData }) {
     const [deleteConfirmation, showDelete] = useState(false)
     const [parentList, setParent] = useState({
         cardID: card.id,
@@ -205,6 +271,7 @@ function CardEditForm({ showDetails, setShow, card, setKey, listName, listID, ju
                             <option value='Price Change'>Price Change</option>
                             <option value='TOS Credit'>Add Back Credit TOS</option>
                             <option value='Allotments'>Allotments</option>
+                            <option value='Number Release'>Number Release</option>
                             <option value='Other'>Other</option>
                         </select>
                     </label>
@@ -243,4 +310,4 @@ function CardEditForm({ showDetails, setShow, card, setKey, listName, listID, ju
 }
 
 
-export default Card;
+export { Card, BaseCard };

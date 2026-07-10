@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 
 const url = 'http://10.230.15.30/ticketapi'
@@ -46,7 +46,7 @@ function CardForm({ setShow, targetListId, setBoard }) {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
-        if (formData.title && formData.orderType && formData.description) {
+        if (formData.title && formData.orderType && (formData.description || imageData)) {
             setShow(false)
             setShowError(false)
             let payload = {
@@ -55,6 +55,23 @@ function CardForm({ setShow, targetListId, setBoard }) {
                 orderType: formData.orderType,
                 description: formData.description,
                 images: []
+            }
+            const formdata = new FormData();
+            if (imageData.length > 0) {
+
+                imageData.forEach(element => {
+                    formdata.append('gallery', element.file)
+                });
+                // payload.append('gallery', imageData[0].file)
+                await fetch(`${url}/pictures`, {
+                    method: 'POST', // Must be uppercase
+                    body: formdata // Converts JS object to JSON string
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log(data)
+                        payload.images = data.map(img => img._id)
+                    })
             }
             await fetch(`${url}/lastCardID`)
                 .then(res => res.json())
@@ -94,35 +111,9 @@ function CardForm({ setShow, targetListId, setBoard }) {
     }
 
     const handleDeleteImage = (event) => {
-        console.log(event.key)
         if (selectedImage && (event.key === 'Backspace' || event.key === 'Delete')) {
             setImageData(prevItems => prevItems.filter(item => item.url !== selectedImage))
             setSelectedImage(null)
-        }
-        else if (event.key === 'ArrowUp'){
-            
-            // imageData.forEach(element => {
-            //     console.log(element)
-            // });
-            
-            const files = imageData.map(img => img.file)
-            console.log(files)
-            Math.random().toString(36).substring(2, 12);
-            // If I want to send all the images on submit
-                // Send the image
-                // Receive the ID
-                // add to form data
-                // send new card object
-            const payload = new FormData();
-            // files.forEach(file => {
-            //     payload.append('file', file)
-            // });
-            payload.append('gallery', files)
-            fetch(`${url}/pictures`, {
-                method: 'POST', // Must be uppercase
-                body: payload // Converts JS object to JSON string
-            })
-            
         }
     }
 
@@ -136,7 +127,7 @@ function CardForm({ setShow, targetListId, setBoard }) {
                 const file = items[i].getAsFile();
                 const url = URL.createObjectURL(file);
                 event.preventDefault();
-                setImageData((prevChildren) => [...prevChildren, {url:url, file:file}]);
+                setImageData((prevChildren) => [...prevChildren, { url: url, file: file }]);
                 break;
             }
         }
@@ -167,6 +158,7 @@ function CardForm({ setShow, targetListId, setBoard }) {
                             <option value='Price Change'>Price Change</option>
                             <option value='TOS Credit'>Add Back Credit TOS</option>
                             <option value='Allotments'>Allotments</option>
+                            <option value='Number Release'>Number Release</option>
                             <option value='Other'>Other</option>
                         </select>
                     </label>
@@ -176,18 +168,18 @@ function CardForm({ setShow, targetListId, setBoard }) {
                         <textarea name='description' value={formData.description} onChange={handleChange} placeholder='Enter Description here'
                             className='min-w-3xl w-full field-sizing-content max-h-55' />
                     </label>
-                    <div className='col-span-2 row-span-3 h-full min-h-0'>
+                    <div className='col-span-2 row-span-3 h-full'>
                         Images:
                         <div
-                        
+
                             onPaste={pasteImage}
                             style={{
                                 border: '2px dashed #ccc',
                                 textAlign: 'center'
                             }}
-                            className='flex overflow-x-scroll w-full overflow-y-scroll relative max-h-full min-h-0'
+                            className='flex overflow-x-auto w-full overflow-y-hidden relative max-h-full min-h-0'
                         >
-                            {imageData.length === 0 && <h3>Click here or select this area, then press Ctrl+V (or Cmd+V) to paste an image</h3>}
+                            {imageData.length === 0 && <h3 className='font-bold p-20' >Click here or select this area, then press Ctrl+V (or Cmd+V) to paste an image</h3>}
                             {/* Pass the image URL to the child component */}
                             {imageData.map((image, position) => {
                                 return (

@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const pictureSchema = new mongoose.Schema({
-  URI: String,
+  path: String,
+  fileName: String
 })
 
 const cardSchema = new mongoose.Schema({
@@ -9,7 +10,7 @@ const cardSchema = new mongoose.Schema({
   title: String,
   orderType: {
     type: String,
-    enum: ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Other'],
+    enum: ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Number Release', 'Other'],
     detault: 'Allotments',
     required: true
   },

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const express = require('express');
 const routes = require('./routes')
+const path = require('path')
 
 const { WebSocketServer } = require('ws');
 
@@ -12,6 +13,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(routes)
+
+app.use('/getPicture', express.static(path.join(__dirname, '../img_storage')))
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('Connected to MongoDB'))

@@ -24,7 +24,7 @@ exports.createCard = async (req, res) => {
 
 exports.getAllLists = async (req, res) => {
   try {
-    const items = await List.find().sort({ id: 1 }).populate('cards');
+    const items = await List.find().sort({ id: 1 }).populate({path:'cards', populate:'images'});
     let results = []
     // items.forEach(element => {
     //   console.log(element)
@@ -181,25 +181,43 @@ exports.removeCardFromList = async (req, res) => {
 
 exports.bulkCreatePictures = async (req, res) => {
   try {
-    console.log(req)
+    console.log(req.body )
     if (!req.files || req.files.length === 0) {
             return res.status(400).json({ error: 'No files were selected for upload.' });
         }
-
+        console.log(req.files)
         // Map through files to send metadata details back
         const fileDetails = req.files.map(file => ({
-            originalName: file.originalname,
-            savedName: file.filename,
-            size: file.size,
-            path: file.path
+            path: file.path,
+            fileName: file.filename
         }));
 
-        res.status(200).json({
-            message: 'All files uploaded successfully!',
-            filesCount: req.files.length,
-            data: fileDetails
-        });
+        const pictures = await Picture.create(fileDetails)
+
+        // res.status(200).json({
+        //     message: 'All files uploaded successfully!',
+        //     filesCount: req.files.length,
+        //     data: fileDetails
+        // });
+        console.log(pictures)
+        res.status(200).json(pictures);
   } catch (error) {
     res.status(500).json({ error: 'Internal server error during upload.' });
+  }
+};
+
+exports.getPictures = async (req, res) => {
+  try {
+    let items 
+    if(req.body.ids.length > 0) {
+      items = await Picture.find({ _id: { $in: req.body.ids }});
+    }
+    let filenames = []
+    items.forEach(element => {
+      filenames.append(element.fileName)
+    });
+    res.status(200).json(filenames);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };

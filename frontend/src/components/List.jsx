@@ -16,7 +16,7 @@ function List({ id, name, children, setBoard }) {
     <div
       id={id}
       ref={setNodeRef} style={style}
-    className="rounded-lg bg-gray-100 p-1 mx-1 my-3 w-70 shrink-0 grow-0 shadow overflow-y-scroll h-full overflow-x-hidden"
+    className="rounded-lg bg-gray-100 p-1 mx-1 my-3 w-70 shrink-0 grow-0 shadow overflow-y-auto h-full overflow-x-hidden"
     >
       <NewCard
         targetListId={id}
