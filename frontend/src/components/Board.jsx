@@ -45,6 +45,7 @@ function Board() {
             .then(res => res.json())
             .then(data => {
                 setList(data)
+                setTempList(data)
                 console.log(data)
                 let temp = []
                 data.forEach(element => {
@@ -93,7 +94,7 @@ function Board() {
         } else {
             setQuery(q)
             const ticketRegex = /^[C]\d+/i
-            const cardTypes = ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Number Release', 'Other', 'Unable to Suspend/Resume', 'Missing Echarge']
+            const cardTypes = ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Number Release', 'Other', 'Unable to Suspend/Resume', 'Missing Echarge', 'Other']
             //Once query is set, look for the keywords in this order
             const lists = structuredClone(tempData)
             if (ticketRegex.test(q)) {
@@ -113,8 +114,8 @@ function Board() {
                 let found = false
                 lists.forEach(list => {
                     list.cards = list.cards.filter(card => (
-                        card.title.toLowerCase().includes(q.toLowerCase()) ||
-                        card.description.toLowerCase().includes(q.toLowerCase())
+                        (card.title && card.title.toLowerCase().includes(q.toLowerCase()) )||
+                        (card.description && card.description.toLowerCase().includes(q.toLowerCase()))
                         // card.title.toLowerCase().includes(q.toLowerCase())
                     ))
                     if (list.cards.length > 0) {
