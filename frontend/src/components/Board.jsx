@@ -7,7 +7,7 @@ import { restrictToParentElement } from '@dnd-kit/modifiers';
 import { Card, BaseCard } from './Card';
 import List from './List';
 
-const url = 'http://10.230.15.30/ticketapi'
+const url = import.meta.env.VITE_API_URL
 let socket = new WebSocket('ws://10.230.15.30:5001');
 
 const dummyData = [
@@ -35,6 +35,7 @@ function Board() {
     const [justLists, setAllLists] = React.useState(dummyData)
     const [activeId, setActiveId] = React.useState(null)
     const [activeCard, setActiveCard] = React.useState()
+    // const []
 
     React.useEffect(() => {
         console.log('Initializing')
@@ -67,6 +68,7 @@ function Board() {
                 .then(data => {
                     setList(data)
                 })
+            // Check for search query, update list to 
         }
     };
     socket.onclose = () => {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 
-const url = 'http://10.230.15.30/ticketapi'
+const url = import.meta.env.VITE_API_URL
 
 function NewCard({ targetListId, setBoard }) {
     const [showElement, setShow] = useState(false)

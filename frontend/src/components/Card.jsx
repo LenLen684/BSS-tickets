@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 
-const url = 'http://10.230.15.30/ticketapi'
+const url = import.meta.env.VITE_API_URL
 
 function Card({ id, data, setKey, listName, listID, justLists }) {
     const [showDetails, setShowDetails] = useState(false)
@@ -77,6 +77,7 @@ function BaseCard({ data, isOverlay }) {
                 opacity: isOverlay ? 0.9 : 1,
             }}>
             <h3 className="font-bold text-md my-1">{data.title}</h3>
+            <p className='text-xs my-1'>Ticket ID: {data.id}</p>
             <p className='text-sm my-1'>{data.orderType}</p>
         </div>
     )
@@ -156,7 +157,7 @@ function CardView({ card, setShow, setEdit, imageData }) {
 }
 
 function CardEditForm({ showDetails, setShow, card, setKey, listName, listID, justLists, imageData }) {
-    const [updatedImageData, setImageData] = useState(imageData.map(item => ({url:item, file:null})))
+    const [updatedImageData, setImageData] = useState(imageData.map(item => ({ url: item, file: null })))
     const [selectedImage, setSelectedImage] = useState(null)
     const [deleteConfirmation, showDelete] = useState(false)
     const [parentList, setParent] = useState({
