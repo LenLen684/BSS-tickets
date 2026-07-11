@@ -3,33 +3,21 @@ import { useDraggable } from '@dnd-kit/core';
 
 const url = import.meta.env.VITE_API_URL
 
+const dateFormatOptions = { 
+  year: 'numeric', 
+  month: 'numeric', 
+  day: 'numeric', 
+  hour: '2-digit', 
+  minute: '2-digit', 
+  second: '2-digit' 
+};
+
+
 function Card({ id, data, setKey, listName, listID, justLists }) {
     const [showDetails, setShowDetails] = useState(false)
     const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
         id,
     });
-
-    let colorStyle = ""
-    switch (data.orderType) {
-        case 'Pending Order':
-            colorStyle = "bg-red-300"
-            break;
-        case 'TOS Credit':
-            colorStyle = "bg-orange-200"
-            break;
-        case 'Allotments':
-            colorStyle = "bg-yellow-100"
-            break;
-        case 'Price Change':
-            colorStyle = "bg-sky-200"
-            break;
-        case 'Number Release':
-            colorStyle = "bg-pink-200"
-            break;
-        case 'Other':
-            colorStyle = "bg-stone-300"
-            break;
-    }
 
 
     return (
@@ -46,6 +34,7 @@ function Card({ id, data, setKey, listName, listID, justLists }) {
 }; ``
 
 function BaseCard({ data, isOverlay }) {
+    const datetime = (data.createdAt? new Date(data.createdAt).toLocaleString(undefined, dateFormatOptions) : '')
     let colorStyle = ""
     switch (data.orderType) {
         case 'Pending Order':
@@ -79,6 +68,7 @@ function BaseCard({ data, isOverlay }) {
             <h3 className="font-bold text-md my-1">{data.title}</h3>
             <p className='text-xs my-1'>Ticket ID: {data.id}</p>
             <p className='text-sm my-1'>{data.orderType}</p>
+            <p className='text-xs my-1'>{datetime}</p>
         </div>
     )
 }

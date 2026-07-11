@@ -145,7 +145,7 @@ function Board() {
             onDragStart={handleDragStart}
             sensors={sensors}
         >
-            <div className="flex items-start overflow-x-auto h-screen p-10 overflow-y-hidden">
+            <div className="flex items-start h-screen p-7 overflow-y-hidden overflow-x-auto">
                 {data.map((list, listPosition) => {
                     return (
                         <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>

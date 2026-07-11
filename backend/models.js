@@ -16,7 +16,7 @@ const cardSchema = new mongoose.Schema({
   },
   description: String,
   images: {type: [mongoose.Schema.Types.ObjectId], ref: 'Picture'}
-});
+}, { timestamps: true });
 
 const listSchema = new mongoose.Schema({
   id: {type: String, required: true, unique: true},
