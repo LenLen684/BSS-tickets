@@ -136,7 +136,7 @@ function CardForm({ setShow, targetListId, setBoard }) {
     return (
         // <form onSubmit={handleSubmit} className='grid grid-flow-row justify-items-stretch rounded-lg bg-white border border-gray-300 rounded-sm'>
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/30 p-4 backdrop-blur-sm ">
-            <div className='relative w-full flex flex-col min-w-md max-w-4xl min-h-9/10 rounded-2xl bg-white p-6 shadow-2xl'>
+            <div className='relative w-full flex flex-col min-w-md max-w-4xl min-h-9/10 rounded-2xl bg-white p-6 shadow-2xl '>
                 <button onClick={() => {
                     setFormData({
                         title: '',
@@ -145,28 +145,29 @@ function CardForm({ setShow, targetListId, setBoard }) {
                     })
                     setShow(false)
                 }
-                } className='justify-self-end self-end px-3 py-3 font-bold text-xl'>x</button>
+                } className='justify-self-end self-end px-4 py-2 font-bold text-xl bg-blue-400 text-white hover:bg-blue-700 rounded cursor-pointer'>x</button>
                 <form onSubmit={handleSubmit} className="w-full grid grid-flow-row grid-rows-8 items-center min-w-md rounded-2xl min-h-8/10 bg-white p-6 shadow-2xl">
-                    <label className="px-3 py-1 justify-items-stretch border border-gray-300 rounded-sm">
-                        Title:
-                        <input type='text' name='title' value={formData.title} onChange={handleChange} placeholder='Enter Title Here' className="px-4" />
+                    <label className="px-3 py-1 justify-items-stretch">
+                        Ticket Title:
+                        <input type='text' name='title' value={formData.title} onChange={handleChange} placeholder='Phone number or item name' className="p-3 w-full border border-gray-300 rounded-sm" />
                     </label>
-                    <label className="px-3 py-1 justify-items-stretch border border-gray-300 rounded-sm max-h-full">
+                    <label className="px-3 py-1 justify-items-stretch max-h-full">
                         Type:
-                        <select name='orderType' value={formData.orderType} onChange={handleChange} className="px-4 justify-items-stretch">
+                        <select name='orderType' value={formData.orderType} onChange={handleChange} className="cursor-pointer p-4 justify-items-stretch w-full border border-gray-300 rounded-sm">
                             <option value='Pending Order'>Pending Order</option>
                             <option value='Price Change'>Price Change</option>
                             <option value='TOS Credit'>Add Back Credit TOS</option>
                             <option value='Allotments'>Allotments</option>
                             <option value='Number Release'>Number Release</option>
+                            <option value='Unable to Suspend/Resume'>Unable to Suspend/Resume</option>
+                            <option value='Missing Echarge'>Missing Echarge</option>
                             <option value='Other'>Other</option>
                         </select>
                     </label>
-                    <label className="px-3 py-1 border border-gray-300 rounded-sm col-span-2 row-span-3 min-h-4/10 max-h-full justify-items">
+                    <label className="px-3 py-1 col-span-2 row-span-3 min-h-4/10 max-h-full justify-items">
                         Description:
-
-                        <textarea name='description' value={formData.description} onChange={handleChange} placeholder='Enter Description here'
-                            className='min-w-3xl w-full field-sizing-content max-h-55' />
+                        <textarea name='description' value={formData.description} onChange={handleChange} placeholder='Please summarize the issue here'
+                            className='min-w-3xl w-full min-height-40 max-h-55 border border-gray-300 rounded-sm' />
                     </label>
                     <div className='col-span-2 row-span-3 h-full'>
                         Images:
@@ -177,7 +178,7 @@ function CardForm({ setShow, targetListId, setBoard }) {
                                 border: '2px dashed #ccc',
                                 textAlign: 'center'
                             }}
-                            className='flex overflow-x-auto w-full overflow-y-hidden relative max-h-full min-h-0'
+                            className='cursor-copy flex overflow-x-auto w-full overflow-y-hidden relative max-h-full min-h-0'
                         >
                             {imageData.length === 0 && <h3 className='font-bold p-20' >Click here or select this area, then press Ctrl+V (or Cmd+V) to paste an image</h3>}
                             {/* Pass the image URL to the child component */}
@@ -196,7 +197,7 @@ function CardForm({ setShow, targetListId, setBoard }) {
                         </div>
 
                     </div>
-                    <input type="submit" value="Submit" className="min-h-0 px-3 py-1 justify-items-stretch border border-gray-300 rounded-sm col-span-2" />
+                    <input type="submit" value="Submit" className="cursor-pointer min-h-0 py-2 justify-items-stretch border border-gray-300 rounded-sm col-span-2 bg-blue-400 text-white hover:bg-blue-700" />
                     {unfilled && <label className='text-red-700 col-span-2'>All fields must be filled</label>}
                 </form>
             </div>

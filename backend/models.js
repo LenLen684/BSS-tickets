@@ -10,7 +10,7 @@ const cardSchema = new mongoose.Schema({
   title: String,
   orderType: {
     type: String,
-    enum: ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Number Release', 'Other'],
+    enum: ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Number Release', 'Other', 'Unable to Suspend/Resume', 'Missing Echarge'],
     detault: 'Allotments',
     required: true
   },
