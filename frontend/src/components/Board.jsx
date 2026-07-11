@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { DndContext, DragOverlay, useSensors, useSensor, PointerSensor } from "@dnd-kit/core";
 import { restrictToWindowEdges } from "@dnd-kit/modifiers";
 import { restrictToParentElement } from '@dnd-kit/modifiers';
@@ -30,12 +30,14 @@ const dummyData = [
 ];
 
 function Board() {
-    const [data, setList] = React.useState(dummyData);
-    const [key, setKey] = React.useState('')
-    const [justLists, setAllLists] = React.useState(dummyData)
-    const [activeId, setActiveId] = React.useState(null)
-    const [activeCard, setActiveCard] = React.useState()
-    // const []
+    const [data, setList] = useState(dummyData);
+    const [key, setKey] = useState('')
+    const [tempData, setTempList] = useState(data)
+    const [justLists, setAllLists] = useState(dummyData)
+    const [activeId, setActiveId] = useState(null)
+    const [activeCard, setActiveCard] = useState()
+    const [query, setQuery] = useState('');
+
 
     React.useEffect(() => {
         console.log('Initializing')
@@ -67,6 +69,7 @@ function Board() {
                 .then(res => res.json())
                 .then(data => {
                     setList(data)
+                    setTempList(data)
                 })
             // Check for search query, update list to 
         }
@@ -80,6 +83,54 @@ function Board() {
     socket.onerror = (msg) => {
         console.log(msg)
         socket.close()
+    }
+
+    function handleQuery(event) {
+        const q = event.target.value
+        if (q.trim().length === 0) {
+            setQuery('')
+            setList(tempData)
+        } else {
+            setQuery(q)
+            const ticketRegex = /^[C]\d+/i
+            const cardTypes = ['Price Change', 'Pending Order', 'TOS Credit', 'Allotments', 'Number Release', 'Other', 'Unable to Suspend/Resume', 'Missing Echarge']
+            //Once query is set, look for the keywords in this order
+            const lists = structuredClone(tempData)
+            if (ticketRegex.test(q)) {
+                // card.id
+                lists.forEach(list => {
+                    list.cards = list.cards.filter(card => card.id === q)
+                });
+                setList(lists)
+            } else if (cardTypes.includes(q)) {
+                // card.orderType
+                // Also implement a filter select for the types of orders, maybe on the left side
+                lists.forEach(list => {
+                    list.cards = list.cards.filter(card => card.orderType == q)
+                });
+                setList(lists)
+            } else {
+                let found = false
+                lists.forEach(list => {
+                    list.cards = list.cards.filter(card => (
+                        card.title.toLowerCase().includes(q.toLowerCase()) ||
+                        card.description.toLowerCase().includes(q.toLowerCase())
+                        // card.title.toLowerCase().includes(q.toLowerCase())
+                    ))
+                    if (list.cards.length > 0) {
+                        found = true
+                    }
+                    
+                });
+                if (found) {
+                    setList(lists)
+                } else {
+                    setList(tempData)
+                }
+            }
+        }
+        // card.title or card.description
+
     }
 
     const sensors = useSensors(
@@ -138,30 +189,43 @@ function Board() {
 
     }
 
+
+
     return (
-        <DndContext
-            onDragEnd={handleDragEnd}
-            modifiers={[restrictToWindowEdges]}
-            onDragStart={handleDragStart}
-            sensors={sensors}
-        >
-            <div className="flex items-start h-screen p-7 overflow-y-hidden overflow-x-auto">
-                {data.map((list, listPosition) => {
-                    return (
-                        <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
-                            {data[listPosition].cards.map((card) => {
-                                return (
-                                    <Card id={card.id} key={card.id} data={card} setKey={setKey} listID={list.id} listName={list.title} justLists={justLists} />
-                                );
-                            })}
-                        </List>
-                    );
-                })}
-            </div>
-            <DragOverlay>
-                {activeId ? <BaseCard id={activeId} isOverlay={true} data={activeCard} /> : null}
-            </DragOverlay>
-        </DndContext>
+        <div className='h-screen overflow-y-hidden overflow-x-auto'>
+            <h1 className="font-bold text-3xl py-2 px-5">BSS Tickets</h1>
+            <p className='px-10'>Add new tickets, double click for details. Click and drag to move cards</p>
+            <input
+                type="text"
+                placeholder="Search with a keyword or ticket ID"
+                value={query}
+                onChange={handleQuery}
+                className='px-4 py-2 w-full border border-gray-500 rounded-sm mx-6'
+            />
+            <DndContext
+                onDragEnd={handleDragEnd}
+                modifiers={[restrictToWindowEdges]}
+                onDragStart={handleDragStart}
+                sensors={sensors}
+            >
+                <div className="px-7 flex items-start h-full">
+                    {data.map((list, listPosition) => {
+                        return (
+                            <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
+                                {data[listPosition].cards.map((card) => {
+                                    return (
+                                        <Card id={card.id} key={card.id} data={card} setKey={setKey} listID={list.id} listName={list.title} justLists={justLists} />
+                                    );
+                                })}
+                            </List>
+                        );
+                    })}
+                </div>
+                <DragOverlay>
+                    {activeId ? <BaseCard id={activeId} isOverlay={true} data={activeCard} /> : null}
+                </DragOverlay>
+            </DndContext>
+        </div>
     );
 }
 
