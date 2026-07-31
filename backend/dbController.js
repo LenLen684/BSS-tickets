@@ -12,6 +12,7 @@ exports.createList = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
+
 exports.createCard = async (req, res) => {
   try {
     const newCard = new Card(req.body);

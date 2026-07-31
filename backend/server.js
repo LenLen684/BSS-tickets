@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const express = require('express');
 const routes = require('./routes')
-const path = require('path')
+const path = require('path');
+const cookieParser = require('cookie-parser');
 
 const { WebSocketServer } = require('ws');
 
@@ -12,6 +13,7 @@ let key = 'start'
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());
 app.use(routes)
 
 app.use('/getPicture', express.static(path.join(__dirname, '../img_storage')))

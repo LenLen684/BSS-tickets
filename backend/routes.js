@@ -4,14 +4,21 @@ const express = require("express");
 
 // Controller for models
 const dbController = require('./dbController.js')
+const loginHandler = require('./loginHandler.js')
 
 const router = express.Router();
 
+// User creation
+router.post('/registerUser', loginHandler.registerUser)
+router.post('/loginUser', loginHandler.loginUser)
+
+// loginMiddleware
+// Board Data
 
 router.get('/list', dbController.getAllLists);
 router.get('/justList', dbController.getJustLists);
 router.get('/list/:id', dbController.getListByID);
-router.post('/list', dbController.createList);
+router.post('/list', loginHandler.loginMiddleware, dbController.createList);
 router.patch('/list/:id', dbController.updateList);
 router.delete('/list/:id', dbController.deleteList);
 

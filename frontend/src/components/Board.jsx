@@ -86,7 +86,7 @@ function Board() {
         socket.close()
     }
 
-    function handleQuery(event) {
+    async function handleQuery(event) {
         const q = event.target.value
         if (q.trim().length === 0) {
             setQuery('')
@@ -103,31 +103,32 @@ function Board() {
                     list.cards = list.cards.filter(card => card.id === q)
                 });
                 setList(lists)
-            } else if (cardTypes.includes(q)) {
+            } else if (cardTypes.some(ct => ct.toLowerCase() == q.toLowerCase())) {
                 // card.orderType
                 // Also implement a filter select for the types of orders, maybe on the left side
                 lists.forEach(list => {
-                    list.cards = list.cards.filter(card => card.orderType == q)
+                    list.cards = list.cards.filter(card => card.orderType.toLowerCase() == q.toLowerCase())
                 });
                 setList(lists)
             } else {
                 let found = false
                 lists.forEach(list => {
                     list.cards = list.cards.filter(card => (
-                        (card.title && card.title.toLowerCase().includes(q.toLowerCase()) )||
+                        (card.title && card.title.toLowerCase().includes(q.toLowerCase())) ||
                         (card.description && card.description.toLowerCase().includes(q.toLowerCase()))
                         // card.title.toLowerCase().includes(q.toLowerCase())
                     ))
                     if (list.cards.length > 0) {
                         found = true
                     }
-                    
+
                 });
                 if (found) {
                     setList(lists)
-                } else {
-                    setList(tempData)
                 }
+                //  else {
+                //     setList(tempData)
+                // }
             }
         }
         // card.title or card.description
@@ -212,13 +213,20 @@ function Board() {
                 <div className="px-7 flex items-start h-full">
                     {data.map((list, listPosition) => {
                         return (
-                            <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
-                                {data[listPosition].cards.map((card) => {
-                                    return (
-                                        <Card id={card.id} key={card.id} data={card} setKey={setKey} listID={list.id} listName={list.title} justLists={justLists} />
-                                    );
-                                })}
-                            </List>
+                            <div className='rounded-lg bg-gray-100 h-[85%] p-1 mx-1 my-3 w-70 shrink-0 grow-0 shadow'
+                            style={{ padding: 10, border: "2px dashed #ccc"}}>
+
+                                <div className="px-1 py-1">
+                                    <h2 className="font-bold text-xl my-1">{list.title}</h2>
+                                </div>
+                                <List id={list.id} key={list.id} name={list.title} setBoard={setKey}>
+                                    {data[listPosition].cards.map((card) => {
+                                        return (
+                                            <Card id={card.id} key={card.id} data={card} setKey={setKey} listID={list.id} listName={list.title} justLists={justLists} />
+                                        );
+                                    })}
+                                </List>
+                            </div>
                         );
                     })}
                 </div>
