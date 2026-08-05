@@ -3,6 +3,8 @@ import { useDraggable } from '@dnd-kit/core';
 
 const url = import.meta.env.VITE_API_URL
 
+import { AllComments } from './Comment';
+
 const dateFormatOptions = { 
   year: 'numeric', 
   month: 'numeric', 
@@ -34,7 +36,8 @@ function Card({ id, data, setKey, listName, listID, justLists }) {
 }; ``
 
 function BaseCard({ data, isOverlay }) {
-    const datetime = (data.createdAt? new Date(data.createdAt).toLocaleString(undefined, dateFormatOptions) : '')
+    const datetime = (data.createdAt? new Date(data.createdAt).toLocaleString(undefined, dateFormatOptions) : '')   
+    const username = (data.user? data.user.username: '')
     let colorStyle = ""
     switch (data.orderType) {
         case 'Pending Order':
@@ -68,6 +71,7 @@ function BaseCard({ data, isOverlay }) {
             <h3 className="font-bold text-md my-1">{data.title}</h3>
             <p className='text-xs my-1'>Ticket ID: {data.id}</p>
             <p className='text-sm my-1'>{data.orderType}</p>
+            <p className='text-xs my-1'>{username}</p>
             <p className='text-xs my-1'>{datetime}</p>
         </div>
     )
@@ -99,8 +103,10 @@ function CardDetails({ card, setShow, setKey, listName, listID, justLists }) {
 }
 
 function CardView({ card, setShow, setEdit, imageData }) {
+    const username = (card.user? card.user.username: '')
+
     return (
-        <div>
+        <div className='overflow-y-auto'>
             <div className='w-full grid grid-flow-col'>
                 <button onClick={() => {
                     setEdit(true)
@@ -113,6 +119,7 @@ function CardView({ card, setShow, setEdit, imageData }) {
 
             </div>
             <h2 className="font-bold text-2xl my-1">{card.title}</h2>
+                <p className='text-sm my-1'>{'Created by ' + username}</p>
             <div className='px-4 grid grid-cols-2 '>
                 <p className='text-sm my-1'>{'ID: ' + card.id}</p>
                 <p className='text-sm my-1'>{'Card Type: ' + card.orderType}</p>
@@ -139,7 +146,9 @@ function CardView({ card, setShow, setEdit, imageData }) {
                             );
                         })}
                     </div>
-
+                </div>
+                <div className='py-8 col-span-2'>
+                        <AllComments card={card}/>
                 </div>
             </div>
         </div>

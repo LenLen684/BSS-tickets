@@ -1,6 +1,6 @@
 
 // Model imports
-const { Picture, Card, List } = require("./models")
+const { Picture, Card, List, User, Comment } = require("./models")
 
 
 exports.createList = async (req, res) => {
@@ -15,7 +15,12 @@ exports.createList = async (req, res) => {
 
 exports.createCard = async (req, res) => {
   try {
-    const newCard = new Card(req.body);
+    console.log(req.user.username)
+    let newCard = new Card(req.body);
+    const user = await User.findOne({ username: req.user.username })
+    newCard.user = user._id
+    console.log(user._id)
+    console.log(newCard)
     await newCard.save();
     res.status(201).json(newCard);
   } catch (error) {
@@ -25,7 +30,10 @@ exports.createCard = async (req, res) => {
 
 exports.getAllLists = async (req, res) => {
   try {
-    const items = await List.find().sort({ id: 1 }).populate({path:'cards', populate:'images'});
+    const items = await List.find()
+      .populate({ path: 'cards', populate: ['images', 'user'] }) 
+      .sort({ id: 1 })
+      ;
     let results = []
     // items.forEach(element => {
     //   console.log(element)
@@ -35,6 +43,7 @@ exports.getAllLists = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 exports.getJustLists = async (req, res) => {
   try {
     const items = await List.find({}, { id: 1, title: 1 }).sort({ id: 1 });
@@ -47,6 +56,7 @@ exports.getJustLists = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 exports.getListByID = async (req, res) => {
   try {
     const items = await List.find({ id: req.params.id }).populate('cards');
@@ -57,6 +67,7 @@ exports.getListByID = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
 exports.getAllCards = async (req, res) => {
   try {
     const items = await Card.find();
@@ -179,29 +190,28 @@ exports.removeCardFromList = async (req, res) => {
   }
 }
 
-
 exports.bulkCreatePictures = async (req, res) => {
   try {
-    console.log(req.body )
+    console.log(req.body)
     if (!req.files || req.files.length === 0) {
-            return res.status(400).json({ error: 'No files were selected for upload.' });
-        }
-        console.log(req.files)
-        // Map through files to send metadata details back
-        const fileDetails = req.files.map(file => ({
-            path: file.path,
-            fileName: file.filename
-        }));
+      return res.status(400).json({ error: 'No files were selected for upload.' });
+    }
+    console.log(req.files)
+    // Map through files to send metadata details back
+    const fileDetails = req.files.map(file => ({
+      path: file.path,
+      fileName: file.filename
+    }));
 
-        const pictures = await Picture.create(fileDetails)
+    const pictures = await Picture.create(fileDetails)
 
-        // res.status(200).json({
-        //     message: 'All files uploaded successfully!',
-        //     filesCount: req.files.length,
-        //     data: fileDetails
-        // });
-        console.log(pictures)
-        res.status(200).json(pictures);
+    // res.status(200).json({
+    //     message: 'All files uploaded successfully!',
+    //     filesCount: req.files.length,
+    //     data: fileDetails
+    // });
+    console.log(pictures)
+    res.status(200).json(pictures);
   } catch (error) {
     res.status(500).json({ error: 'Internal server error during upload.' });
   }
@@ -209,9 +219,9 @@ exports.bulkCreatePictures = async (req, res) => {
 
 exports.getPictures = async (req, res) => {
   try {
-    let items 
-    if(req.body.ids.length > 0) {
-      items = await Picture.find({ _id: { $in: req.body.ids }});
+    let items
+    if (req.body.ids.length > 0) {
+      items = await Picture.find({ _id: { $in: req.body.ids } });
     }
     let filenames = []
     items.forEach(element => {
@@ -222,3 +232,32 @@ exports.getPictures = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+exports.createCommentUnderCard = async (req, res) => {
+  try {
+    console.log(req.user.username)
+    let newComment = new Comment({text: req.body.text});
+    const user = await User.findOne({ username: req.user.username })
+    newComment.user = user._id
+    await newComment.save();
+    const card = await Card.findOne({id: req.body.cardID})
+    card.comments.push(newComment._id)
+    await card.save();
+    res.status(201).json(newComment, card.id);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+
+exports.getCardWithComments = async (req, res) => {
+  try {
+    const items = await Card.findOne({ id: req.params.id })
+      .populate('comments')
+      .populate({path: 'comments', populate:{path:'user', select: 'username'}});
+    res.status(200).json(items);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+

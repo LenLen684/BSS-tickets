@@ -88,7 +88,8 @@ function CardForm({ setShow, targetListId, setBoard }) {
                     'Content-Type': 'application/json', // Alerts server to JSON payload
                     'Accept': 'application/json'        // Alerts server you want JSON back
                 },
-                body: JSON.stringify(payload) // Converts JS object to JSON string
+                body: JSON.stringify(payload),
+                credentials: 'include'
             })
             await fetch(`${url}/changeList`, {
                 method: 'PATCH',
@@ -101,7 +102,8 @@ function CardForm({ setShow, targetListId, setBoard }) {
                         cardID: payload.id,
                         newList: targetListId
                     }
-                )
+                ),
+                credentials: 'include'
             })
             const quickKey = Math.random().toString(36).substring(2, 11);
             setBoard(quickKey)

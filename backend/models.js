@@ -2,11 +2,11 @@ const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema({
   username: String,
+  email: String,
   password: String,
   department: {
     type: String,
     enum: ['CSC', 'BSS', 'RSS'],
-    default: '',
     required: true
   },
 })
@@ -32,8 +32,8 @@ const cardSchema = new mongoose.Schema({
   },
   description: String,
   images: { type: [mongoose.Schema.Types.ObjectId], ref: 'Picture' },
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  comments: { type: [mongoose.Schema.Types.ObjectId], ref: 'Comment' },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true},
+  comments: { type: [mongoose.Schema.Types.ObjectId], ref: 'Comment', default: []},
 }, { timestamps: true });
 
 const listSchema = new mongoose.Schema({

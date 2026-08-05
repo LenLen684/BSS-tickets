@@ -8,7 +8,7 @@ const SECRET_KEY = 'A Single Pale Rose';
 
 exports.registerUser = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, email, password, department } = req.body;
 
         // Check if user already exists
         const user = await User.findOne({ username: username });
@@ -19,7 +19,7 @@ exports.registerUser = async (req, res) => {
         const salt = await bcryptjs.genSalt(10);
         const hashedPass = await bcryptjs.hash(password, 10);
 
-        const newUser = new User({ username: username, password: hashedPass })
+        const newUser = new User({ username: username, email: email, password: hashedPass, department: department })
         await newUser.save()
         res.status(201).json({ success: true, message: 'New user created!', newUser });
     } catch (err) {
@@ -45,10 +45,14 @@ exports.loginUser = async (req, res) => {
         // Create a JWT token
         const payload = { username: username, id: user._id };
         const token = jwt.sign(payload, SECRET_KEY, { expiresIn: '7d' });
-        res.cookie('token', token, {
-            httpOnly: true,              // Blocks frontend JavaScript from reading the cookie (Mitigates XSS)l
-            sameSite: 'strict',          // Blocks cross-site request forgery (CSRF) protection
-            maxAge: 604800              // Cookie expiration time in milliseconds (e.g., 1 hour)
+        res.cookie('auth-token', token, {
+            // sameSite: 'None',
+            secure: false,
+            httpOnly: true,
+            maxAge: 604800000
+        })
+        res.cookie('loginStatus', true, {
+            maxAge: 604800000
         })
         res.status(200).json({ success: true, message: 'Logged in successfully!' });
     } catch (err) {
@@ -59,21 +63,45 @@ exports.loginUser = async (req, res) => {
 
 exports.loginMiddleware = async (req, res, next) => {
     console.log('Hits Middleware')
-    console.log(req.cookies)
-    console.log(req.headers)
-    const token =  req.cookies['token'];
-
+    const token = req.cookies['auth-token'];
+    console.log(token)
     // Check if token exists
     if (!token) {
+        res.cookie('loginStatus', false, {
+            maxAge: 0
+        })
         return res.status(401).json({ success: false, message: 'Nonexistent or invalid token' });
     }
 
     // Verify token
     jwt.verify(token, SECRET_KEY, (err, user) => {
-        if (err) return res.status(403).json({ success: false, message: 'Invalid token' });
-
+        if (err) {
+            res.cookie('auth-token', token, {
+                // sameSite: 'None',
+                secure: false,
+                httpOnly: true,
+                maxAge: 0
+            })
+            res.cookie('loginStatus', true, {
+                maxAge: 0
+            })
+            return res.status(403).json({ success: false, message: 'Invalid token' });
+        }
         req.user = user;
         next();
     });
 };
 
+exports.logout = async (req, res) => {
+    const token = req.cookies['auth-token'];
+    res.cookie('auth-token', token, {
+        // sameSite: 'None',
+        secure: false,
+        httpOnly: true,
+        maxAge: 0
+    })
+    res.cookie('loginStatus', true, {
+        maxAge: 0
+    })
+    res.status(200).json({ success: true, message: 'Logged Out!' });
+}

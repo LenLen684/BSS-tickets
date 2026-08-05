@@ -29,7 +29,7 @@ const dummyData = [
     },
 ];
 
-function Board() {
+function Board({logout}) {
     const [data, setList] = useState(dummyData);
     const [key, setKey] = useState('')
     const [tempData, setTempList] = useState(data)
@@ -191,18 +191,20 @@ function Board() {
 
     }
 
-
-
     return (
         <div className='h-screen overflow-y-hidden overflow-x-auto'>
-            <h1 className="font-bold text-3xl py-2 px-5">BSS Tickets</h1>
+            <div className='grid grid-cols-2'>
+                <h1 className="font-bold text-3xl py-2 px-5">BSS Tickets</h1>
+                <button className='justify-self-end self-end px-4 py-2 font-bold text-xl bg-rose-400 text-white hover:bg-rose-700 rounded cursor-pointer mx-3'
+                    onClick={logout}>Log out</button>
+            </div>
             <p className='px-10'>Add new tickets, double click for details. Click and drag to move cards</p>
             <input
                 type="text"
                 placeholder="Search with a keyword or ticket ID"
                 value={query}
                 onChange={handleQuery}
-                className='px-4 py-2 w-full border border-gray-500 rounded-sm mx-6'
+                className='px-4 py-2 w-[98vw] border border-gray-500 rounded-sm mx-6'
             />
             <DndContext
                 onDragEnd={handleDragEnd}
@@ -214,7 +216,7 @@ function Board() {
                     {data.map((list, listPosition) => {
                         return (
                             <div className='rounded-lg bg-gray-100 h-[85%] p-1 mx-1 my-3 w-70 shrink-0 grow-0 shadow'
-                            style={{ padding: 10, border: "2px dashed #ccc"}}>
+                                style={{ padding: 10, border: "2px dashed #ccc" }}>
 
                                 <div className="px-1 py-1">
                                     <h2 className="font-bold text-xl my-1">{list.title}</h2>

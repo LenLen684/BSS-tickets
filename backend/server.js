@@ -11,7 +11,11 @@ require('dotenv').config();
 
 let key = 'start'
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: process.env.FRONTEND_ORIGIN,
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(cookieParser());
 app.use(routes)

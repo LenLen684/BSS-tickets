@@ -11,6 +11,7 @@ const router = express.Router();
 // User creation
 router.post('/registerUser', loginHandler.registerUser)
 router.post('/loginUser', loginHandler.loginUser)
+router.post('/logout', loginHandler.logout)
 
 // loginMiddleware
 // Board Data
@@ -23,11 +24,15 @@ router.patch('/list/:id', dbController.updateList);
 router.delete('/list/:id', dbController.deleteList);
 
 router.get('/card', dbController.getAllCards);
-router.post('/card', dbController.createCard);
-router.patch('/card', dbController.updateCard);
+router.get('/cardAndComments/:id', dbController.getCardWithComments);
+router.post('/card', loginHandler.loginMiddleware, dbController.createCard);
+router.patch('/card', loginHandler.loginMiddleware, dbController.updateCard);
 router.delete('/card/:id', dbController.deleteCard);
 
-router.post('/removeCard', dbController.removeCardFromList);
+router.post('/comment', loginHandler.loginMiddleware, dbController.createCommentUnderCard);
+
+
+router.post('/removeCard', loginHandler.loginMiddleware, dbController.removeCardFromList);
 router.patch('/changeList', dbController.moveCard)
 router.get('/lastCardID', dbController.getLastCardID)
 
